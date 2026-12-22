@@ -88,7 +88,7 @@ function renderCategories() {
 function cardTemplate(r, index) {
   const isFavorite = state.favorites.has(r.id);
   return `<article class="restaurant-card ${state.selected === r.id ? 'selected' : ''}" style="--c:${r.color};--i:${index}" data-id="${r.id}" tabindex="0" role="button" aria-label="Voir ${escapeHtml(r.name)} sur la carte">
-    <div class="card-visual"><svg class="card-image" viewBox="0 0 120 108" aria-hidden="true"><use href="illustrations.svg#${r.id}"></use></svg><span class="card-num" aria-hidden="true">N°${String(index + 1).padStart(2, '0')}</span></div>
+    <div class="card-visual"><svg class="card-image" viewBox="0 0 120 108" aria-hidden="true"><use href="illustrations.svg#${r.id}"></use></svg></div>
     <div class="card-content">
       <span class="card-category">${r.emoji} ${escapeHtml(r.category)} · ${r.price}</span>
       <div class="card-name">${escapeHtml(r.name)}</div>
@@ -121,7 +121,7 @@ function renderMarkers(results) {
   if (!map || !markerLayer) return;
   markerLayer.clearLayers();
   results.forEach(r => {
-    const icon = L.divIcon({ className: 'custom-marker', iconSize: [52, 60], iconAnchor: [26, 56], popupAnchor: [0, -52], html: `<div class="marker-wrap ${state.selected === r.id ? 'active' : ''}" style="--c:${r.color}"><div class="marker-logo">${escapeHtml(r.logo)}</div><div class="marker-pin"></div>${r.offer ? '<span class="marker-offer" aria-hidden="true">✦</span>' : ''}<div class="marker-label" aria-hidden="true"><span class="marker-name">${escapeHtml(r.name)}</span><span class="marker-rating">★ ${escapeHtml(r.rating)}</span></div></div>` });
+    const icon = L.divIcon({ className: 'custom-marker', iconSize: [52, 60], iconAnchor: [26, 49], popupAnchor: [0, -46], html: `<div class="marker-wrap ${state.selected === r.id ? 'active' : ''}" style="--c:${r.color}"><div class="marker-logo">${escapeHtml(r.logo)}</div><div class="marker-pin"></div>${r.offer ? '<span class="marker-offer" aria-hidden="true">✦</span>' : ''}<div class="marker-label" aria-hidden="true"><span class="marker-name">${escapeHtml(r.name)}</span><span class="marker-rating">★ ${escapeHtml(r.rating)}</span></div></div>` });
     const marker = L.marker([r.lat, r.lng], { icon, title: `${r.name} — ${r.category} — note ${r.rating} sur 5${r.offer ? ' — promotion disponible' : ''}`, keyboard: true, riseOnHover: true, zIndexOffset: state.selected === r.id ? 1000 : 0 }).addTo(markerLayer);
     marker.bindPopup(`<div class="popup-name">${r.emoji} ${escapeHtml(r.name)} <span>★ ${r.rating}</span></div><div class="popup-meta">${escapeHtml(r.category)} · ${escapeHtml(r.neighborhood)} · ${r.price}<br>${escapeHtml(r.address)}</div>${r.offer ? `<span class="popup-offer">✦ ${escapeHtml(r.offer)}</span>` : ''}<a class="popup-link" href="https://www.google.com/maps/dir/?api=1&destination=${r.lat}%2C${r.lng}" target="_blank" rel="noopener noreferrer">Y aller ↗</a>`);
     marker.on('click', () => {
@@ -244,7 +244,7 @@ $('#locate').addEventListener('click', () => {
     state.position = coords; $('#location-label').textContent = 'Autour de vous';
     if (map) {
       if (userMarker) map.removeLayer(userMarker);
-      userMarker = L.circleMarker(coords, { radius: 9, color: '#1f1b16', weight: 3, fillColor: '#ff5b37', fillOpacity: 1 }).addTo(map).bindPopup('Vous êtes ici');
+      userMarker = L.circleMarker(coords, { radius: 9, color: '#ffffff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 }).addTo(map).bindPopup('Vous êtes ici');
       map.fitBounds(L.latLngBounds([coords, ...restaurants.map(r => [r.lat, r.lng])]), { padding: [70, 70], maxZoom: 14 });
     }
     render({ animate: true }); showToast('Position trouvée ! Les distances sont à vol d’oiseau.');

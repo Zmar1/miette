@@ -4,7 +4,7 @@ Une petite application web de découverte de restaurants sur une carte interacti
 
 ## Direction artistique
 
-Style « néo-brutaliste gourmand » : papier crème, contours encre, ombres franches, stickers colorés et cartes façon tickets de commande perforés. Interactions clés :
+Style « moderne classique » : typographie éditoriale (Fraunces pour les titres, Inter pour l’interface), palette vert forêt et terracotta, surfaces blanches, bordures fines, ombres douces et carte plein cadre. Interactions clés :
 
 - **Surprends-moi** 🎲 : une roulette parcourt la sélection et tire une adresse au hasard.
 - **Bandeau des bons plans** défilant (cliquable, se met en pause au survol).
