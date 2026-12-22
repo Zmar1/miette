@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff8ec">
+  <title>miette — On mange quoi ?</title>
+  <meta name="description" content="Explorez les bonnes tables autour de vous avec miette.">
+  <meta property="og:title" content="miette — On mange quoi ?">
+  <meta property="og:description" content="Les bonnes tables, les pépites cachées et les bons plans autour de vous. Démo.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%23ff5b37' stroke='%231f1b16' stroke-width='4'/%3E%3Ctext x='32' y='45' font-family='Arial' font-weight='700' font-size='36' text-anchor='middle' fill='white'%3Em%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#restaurant-list">Aller directement aux restaurants</a>
+
+  <header class="topbar">
+    <a class="brand" href="." aria-label="miette, accueil"><span class="brand-mark" aria-hidden="true">m</span><span>miette<span class="brand-dot">.</span></span></a>
+    <div class="topbar-center"><span class="live-dot" aria-hidden="true"></span> Le guide gourmand <em>de quartier</em></div>
+    <div class="topbar-right"><span class="demo-pill">✳ Démo</span><button class="profile" type="button" aria-label="Profil de démonstration">M</button></div>
+  </header>
+
+  <div class="ticker" role="region" aria-label="Bons plans du moment">
+    <span class="ticker-label">🔥 Bons plans</span>
+    <div class="ticker-viewport"><div id="ticker" class="ticker-track"></div></div>
+  </div>
+
+  <main class="app-layout" data-view="list">
+    <aside class="sidebar" aria-label="Découvrir des restaurants">
+      <div class="sidebar-content">
+        <p id="greeting" class="eyebrow">Bonjour ☀️</p>
+        <h1>On mange <em>quoi</em><br><span id="meal-time" class="hl">ce soir</span>&nbsp;?</h1>
+        <p class="intro">Les bonnes tables, les pépites cachées et les jolies surprises autour de vous. Pas d’idée&nbsp;? Laissez faire le hasard.</p>
+
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <label class="sr-only" for="search">Rechercher un restaurant, une cuisine ou un quartier</label>
+            <input id="search" type="search" placeholder="Pizza, Marais, brunch…" autocomplete="off" enterkeyhint="search">
+            <kbd id="search-shortcut" class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+          </div>
+          <button id="surprise" class="surprise" type="button" title="Tirer une adresse au hasard"><svg class="icon" aria-hidden="true"><use href="#i-dice"></use></svg><span>Surprends-moi</span></button>
+        </div>
+
+        <div class="section-heading"><span class="section-kicker">01 — Votre envie</span></div>
+        <div id="categories" class="categories" role="group" aria-label="Filtrer par spécialité"></div>
+
+        <div class="list-heading">
+          <div><span class="section-kicker">02 — La sélection</span><h2>À explorer <span id="result-count" class="count">0</span></h2></div>
+          <div class="filters">
+            <button id="promo-filter" class="toggle toggle-promo" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-tag"></use></svg> Bons plans</button>
+            <button id="fav-filter" class="toggle toggle-fav" type="button" aria-pressed="false" title="Afficher mes favoris"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> <span id="fav-count">0</span><span class="sr-only"> favoris</span></button>
+          </div>
+        </div>
+        <p id="results-description" class="results-description">De bonnes adresses sélectionnées pour vous</p>
+        <div id="restaurant-list" class="restaurant-list" aria-live="polite" tabindex="-1"></div>
+        <div class="sidebar-footer">Fait avec <span>♥</span> et beaucoup de gourmandise.</div>
+      </div>
+    </aside>
+
+    <section class="map-section" aria-label="Carte des restaurants">
+      <div class="map-frame">
+        <div id="map" aria-label="Carte interactive des restaurants"></div>
+        <div id="map-fallback" class="map-fallback" hidden>La carte n’a pas pu être chargée. Vérifiez votre connexion Internet ; la liste reste disponible.</div>
+        <div class="map-top">
+          <div class="location-card"><div class="location-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></div><div><span>Vous explorez</span><strong id="location-label">Paris, France</strong></div></div>
+          <div class="map-note"><span class="legend-dot" aria-hidden="true">✦</span> = bon plan dispo</div>
+        </div>
+        <div class="map-bottom">
+          <div class="map-caption"><span class="caption-icon" aria-hidden="true">🗺️</span><div><strong>La carte des bons vivants</strong><small>Touchez une pastille pour les détails</small></div></div>
+          <button id="locate" class="locate-button" type="button" aria-label="Me géolocaliser" title="Me géolocaliser"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg></button>
+        </div>
+        <div id="map-message" class="map-message" role="status" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="view-switch" aria-label="Changer d’affichage">
+    <button type="button" data-view-btn="list" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg> Liste</button>
+    <button type="button" data-view-btn="map" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg> Carte</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
