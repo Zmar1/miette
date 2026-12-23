@@ -1,21 +1,25 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#1f4d3a">
   <title>miette — On mange quoi ?</title>
-  <meta name="description" content="Explorez les bonnes tables autour de vous avec miette.">
+  <meta name="description" content="Explorez les bonnes tables autour de vous avec miette : ouvert maintenant, budget, livraison, bons plans.">
   <meta property="og:title" content="miette — On mange quoi ?">
   <meta property="og:description" content="Les bonnes tables, les pépites cachées et les bons plans autour de vous. Démo.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%231f4d3a'/%3E%3Ctext x='32' y='45' font-family='Georgia' font-style='italic' font-weight='400' font-size='36' text-anchor='middle' fill='white'%3Em%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -28,75 +32,148 @@
     <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="8" cy="16" r="1"/><circle cx="16" cy="16" r="1"/></symbol>
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
     <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></symbol>
   </svg>
 
-  <a class="skip-link" href="#restaurant-list">Aller directement aux restaurants</a>
+  <a class="skip-link" href="#restaurant-list" data-i18n="skip">Aller directement aux restaurants</a>
 
   <header class="topbar">
-    <a class="brand" href="." aria-label="miette, accueil"><span class="brand-mark" aria-hidden="true">m</span><span>miette<span class="brand-dot">.</span></span></a>
-    <div class="topbar-center"><span class="live-dot" aria-hidden="true"></span> Le guide gourmand <em>de quartier</em></div>
-    <div class="topbar-right"><span class="demo-pill">✳ Démo</span><button class="profile" type="button" aria-label="Profil de démonstration">M</button></div>
+    <a class="brand" href="." aria-label="miette"><span class="brand-mark" aria-hidden="true">m</span><span>miette<span class="brand-dot">.</span></span></a>
+    <div class="topbar-center"><span class="live-dot" aria-hidden="true"></span> <span data-i18n-html="tagline">Le guide gourmand <em>de quartier</em></span></div>
+    <div class="topbar-right">
+      <span class="demo-pill" data-i18n="demo">✳ Démo</span>
+      <button id="lang-toggle" class="lang-toggle" type="button" data-i18n="langSwitch" data-i18n-aria="langSwitchAria">عربي</button>
+      <button id="suggest-open" class="suggest-button" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span data-i18n="addPlace">Ajouter une adresse</span></button>
+    </div>
   </header>
 
-  <div class="ticker" role="region" aria-label="Bons plans du moment">
-    <span class="ticker-label">Offres du moment</span>
+  <div class="ticker" role="region" data-i18n-aria="tickerAria" aria-label="Bons plans du moment">
+    <span class="ticker-label" data-i18n="tickerLabel">Offres du moment</span>
     <div class="ticker-viewport"><div id="ticker" class="ticker-track"></div></div>
   </div>
 
   <main class="app-layout" data-view="list">
-    <aside class="sidebar" aria-label="Découvrir des restaurants">
+    <aside class="sidebar" data-i18n-aria="sidebarAria" aria-label="Découvrir des restaurants">
       <div class="sidebar-content">
         <p id="greeting" class="eyebrow">Bonjour ☀️</p>
-        <h1>On mange <em>quoi</em><br><span id="meal-time" class="hl">ce soir</span>&nbsp;?</h1>
-        <p class="intro">Les bonnes tables, les pépites cachées et les jolies surprises autour de vous. Pas d’idée&nbsp;? Laissez faire le hasard.</p>
+        <h1 id="title">On mange <em>quoi</em><br><span class="hl">ce soir</span>&nbsp;?</h1>
+        <p class="intro" data-i18n-html="intro">Les bonnes tables, les pépites cachées et les bons plans autour de vous.</p>
 
         <div class="search-row">
           <div class="search-wrap">
             <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
-            <label class="sr-only" for="search">Rechercher un restaurant, une cuisine ou un quartier</label>
+            <label class="sr-only" for="search" data-i18n="searchLabel">Rechercher un restaurant, un plat, une cuisine ou un quartier</label>
             <input id="search" type="search" placeholder="Pizza, Marais, brunch…" autocomplete="off" enterkeyhint="search">
             <kbd id="search-shortcut" class="search-shortcut" aria-hidden="true">Ctrl K</kbd>
           </div>
-          <button id="surprise" class="surprise" type="button" title="Tirer une adresse au hasard"><svg class="icon" aria-hidden="true"><use href="#i-dice"></use></svg><span>Surprends-moi</span></button>
+          <button id="surprise" class="surprise" type="button" data-i18n-title="surpriseTitle" title="Tirer une adresse au hasard"><svg class="icon" aria-hidden="true"><use href="#i-dice"></use></svg><span data-i18n="surprise">Surprends-moi</span></button>
         </div>
 
-        <div class="section-heading"><span class="section-kicker">01 — Votre envie</span></div>
-        <div id="categories" class="categories" role="group" aria-label="Filtrer par spécialité"></div>
+        <div class="section-heading"><span class="section-kicker" data-i18n="kickerCraving">01 — Votre envie</span></div>
+        <div id="categories" class="categories" role="group" data-i18n-aria="categoriesAria" aria-label="Filtrer par spécialité"></div>
 
         <div class="list-heading">
-          <div><span class="section-kicker">02 — La sélection</span><h2>À explorer <span id="result-count" class="count">0</span></h2></div>
+          <div><span class="section-kicker" data-i18n="kickerSelection">02 — La sélection</span><h2><span data-i18n="toExplore">À explorer</span> <span id="result-count" class="count">0</span></h2></div>
           <div class="filters">
-            <button id="promo-filter" class="toggle toggle-promo" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-tag"></use></svg> Bons plans</button>
-            <button id="fav-filter" class="toggle toggle-fav" type="button" aria-pressed="false" title="Afficher mes favoris"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> <span id="fav-count">0</span><span class="sr-only"> favoris</span></button>
+            <button id="open-filter" class="toggle toggle-open" type="button" aria-pressed="false" data-i18n-title="filterOpenTitle"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg> <span data-i18n="filterOpen">Ouvert</span></button>
+            <button id="promo-filter" class="toggle toggle-promo" type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-tag"></use></svg> <span data-i18n="filterPromo">Bons plans</span></button>
+            <button id="fav-filter" class="toggle toggle-fav" type="button" aria-pressed="false" data-i18n-title="favTitle"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg> <span id="fav-count">0</span><span class="sr-only" data-i18n="favSr"> favoris</span></button>
           </div>
         </div>
-        <p id="results-description" class="results-description">De bonnes adresses sélectionnées pour vous</p>
+
+        <details id="more-filters" class="more-filters">
+          <summary><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg><span data-i18n="moreFilters">Filtres &amp; tri</span><span id="filters-count" class="filters-count" hidden>0</span></summary>
+          <div class="filter-panel">
+            <div class="filter-group">
+              <label class="filter-label" for="sort-select" data-i18n="sortBy">Trier par</label>
+              <select id="sort-select" class="sort-select">
+                <option value="recommended" data-i18n="sortRecommended">Recommandés</option>
+                <option value="distance" data-i18n="sortDistance">Les plus proches</option>
+                <option value="rating" data-i18n="sortRating">Les mieux notés</option>
+                <option value="price" data-i18n="sortPrice">Les moins chers</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label" data-i18n="budget">Budget</span>
+              <div id="budget-chips" class="chips" role="group"></div>
+            </div>
+            <div class="filter-group">
+              <span class="filter-label" data-i18n="services">Services</span>
+              <div id="service-chips" class="chips" role="group"></div>
+            </div>
+            <button id="clear-filters" class="link-button" type="button" data-i18n="clearFilters">Tout effacer</button>
+          </div>
+        </details>
+
+        <p class="results-description"><span id="results-description">Des adresses fictives pour découvrir le concept</span> <button id="zone-chip" class="zone-chip" type="button" hidden><span data-i18n="wholeCity">Toute la ville</span> <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></p>
         <div id="restaurant-list" class="restaurant-list" aria-live="polite" tabindex="-1"></div>
-        <div class="sidebar-footer">Fait avec <span>♥</span> et beaucoup de gourmandise.</div>
+        <div class="sidebar-footer" data-i18n-html="footer">Fait avec <span>♥</span> et beaucoup de gourmandise.</div>
       </div>
     </aside>
 
-    <section class="map-section" aria-label="Carte des restaurants">
+    <section class="map-section" data-i18n-aria="mapAria" aria-label="Carte des restaurants">
       <div class="map-frame">
-        <div id="map" aria-label="Carte interactive des restaurants"></div>
-        <div id="map-fallback" class="map-fallback" hidden>La carte n’a pas pu être chargée. Vérifiez votre connexion Internet ; la liste reste disponible.</div>
+        <div id="map" data-i18n-aria="mapAria" aria-label="Carte des restaurants"></div>
+        <div id="map-fallback" class="map-fallback" hidden data-i18n="mapFallback">La carte n’a pas pu être chargée.</div>
         <div class="map-top">
-          <div class="location-card"><div class="location-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></div><div><span>Vous explorez</span><strong id="location-label">Paris, France</strong></div></div>
-          <div class="map-note"><span class="legend-dot" aria-hidden="true">✦</span> = bon plan dispo</div>
+          <label class="location-card">
+            <span class="location-icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg></span>
+            <span class="location-text"><span class="location-kicker" data-i18n="exploring">Vous explorez</span><select id="city-select" class="city-select" data-i18n-aria="cityLabel" aria-label="Choisir la ville"></select></span>
+          </label>
+          <div class="map-note"><span class="legend-dot" aria-hidden="true">✦</span> <span data-i18n="legend">= bon plan dispo</span></div>
         </div>
+        <button id="search-area" class="search-area" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span data-i18n="searchArea">Rechercher dans cette zone</span></button>
         <div class="map-bottom">
-          <div class="map-caption"><span class="caption-icon" aria-hidden="true">🗺️</span><div><strong>La carte des bons vivants</strong><small>Touchez une pastille pour les détails</small></div></div>
-          <button id="locate" class="locate-button" type="button" aria-label="Me géolocaliser" title="Me géolocaliser"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg></button>
+          <div class="map-caption"><span class="caption-icon" aria-hidden="true">🗺️</span><div><strong data-i18n="mapCaption">La carte des bons vivants</strong><small data-i18n="mapCaptionSmall">Touchez une pastille pour les détails</small></div></div>
+          <button id="locate" class="locate-button" type="button" data-i18n-aria="locate" data-i18n-title="locate" aria-label="Me géolocaliser" title="Me géolocaliser"><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg></button>
         </div>
-        <div id="map-message" class="map-message" role="status" hidden></div>
       </div>
     </section>
   </main>
 
-  <nav class="view-switch" aria-label="Changer d’affichage">
-    <button type="button" data-view-btn="list" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg> Liste</button>
-    <button type="button" data-view-btn="map" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg> Carte</button>
+  <nav class="view-switch" data-i18n-aria="viewSwitchAria" aria-label="Changer d’affichage">
+    <button type="button" data-view-btn="list" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg> <span data-i18n="viewList">Liste</span></button>
+    <button type="button" data-view-btn="map" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg> <span data-i18n="viewMap">Carte</span></button>
   </nav>
+
+  <!-- Fiche restaurant -->
+  <dialog id="details-dialog" class="sheet details-sheet" aria-labelledby="details-name">
+    <div id="details-content"></div>
+  </dialog>
+
+  <!-- Proposer une adresse / signaler une erreur -->
+  <dialog id="suggest-dialog" class="sheet form-sheet" aria-labelledby="suggest-title">
+    <form id="suggest-form">
+      <div class="sheet-header">
+        <h2 id="suggest-title" data-i18n="suggestTitle">Proposer une adresse</h2>
+        <button class="icon-button" type="button" data-close data-i18n-aria="close" aria-label="Fermer"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
+      </div>
+      <p id="suggest-intro" class="sheet-intro"></p>
+      <input type="hidden" name="type" value="suggest">
+      <input type="hidden" name="restaurantId" value="">
+      <label class="field"><span data-i18n="fieldName">Nom du lieu</span><input name="name" required maxlength="80" autocomplete="off"></label>
+      <div class="field-row">
+        <label class="field"><span data-i18n="fieldCity">Ville</span><select name="city" id="suggest-city"></select></label>
+        <label class="field"><span data-i18n="fieldCategory">Type de cuisine</span><select name="category" id="suggest-category"></select></label>
+      </div>
+      <label class="field"><span data-i18n="fieldArea">Quartier / adresse</span><input name="area" maxlength="120" autocomplete="off"></label>
+      <label class="field"><span data-i18n="fieldPhone">Téléphone (facultatif)</span><input name="phone" type="tel" maxlength="30" inputmode="tel" autocomplete="off"></label>
+      <label class="field"><span data-i18n="fieldMessage">Message</span><textarea name="message" rows="3" maxlength="600"></textarea></label>
+      <label class="check"><input type="checkbox" name="owner"> <span data-i18n="fieldOwner">Je suis le gérant / propriétaire</span></label>
+      <div class="sheet-actions">
+        <button class="btn btn-ghost" type="button" data-close data-i18n="cancel">Annuler</button>
+        <button class="btn btn-primary" type="submit" data-i18n="submit">Envoyer</button>
+      </div>
+    </form>
+  </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
