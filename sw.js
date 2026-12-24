@@ -2,7 +2,7 @@
    Stratégie « réseau d'abord » : on sert toujours la version en ligne si possible,
    sinon la dernière version en cache. Les tuiles de carte ne sont pas mises en cache
    (règles d'utilisation d'OpenStreetMap). Incrémenter VERSION à chaque mise en ligne. */
-const VERSION = 'miette-v3';
+const VERSION = 'miette-v4';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'i18n.js', 'illustrations.svg', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
@@ -32,4 +32,5 @@ self.addEventListener('fetch', event => {
       .catch(() => caches.match(request, { ignoreSearch: url.origin === self.location.origin }))
   );
 });
+
 

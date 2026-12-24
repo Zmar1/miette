@@ -9,66 +9,63 @@ const APP_CONFIG = {
   defaultCity: 'paris',
   contact: {
     email: 'contact@example.com',   // à remplacer : reçoit les propositions d'adresses
-    whatsapp: ''                    // ex. '21620000000' (format international sans « + ») — prioritaire si renseigné
-  },
-  // Périodes de Ramadan : les restaurants ayant des « ramadanHours » basculent automatiquement.
-  // Dates approximatives, à confirmer chaque année (observation lunaire).
-  ramadan: [{ start: '2027-02-08', end: '2027-03-09' }]
+    whatsapp: ''                    // ex. '33600000000' (format international sans « + ») — prioritaire si renseigné
+  }
 };
 
 /* ---------- Villes / zones couvertes ---------- */
 const CITIES = {
   paris: {
-    name: { fr: 'Paris', ar: 'باريس' }, country: { fr: 'France', ar: 'فرنسا' },
+    name: { fr: 'Paris' }, country: { fr: 'France' },
     center: [48.8615, 2.355], zoom: 14, radiusKm: 30, timeZone: 'Europe/Paris',
     currency: '€', priceLabels: ['€', '€€', '€€€'],
-    searchHint: { fr: 'Pizza, Marais, brunch…', ar: 'بيتزا، برانش…' }
+    searchHint: { fr: 'Pizza, Marais, brunch…' }
   },
-  tunis: {
-    name: { fr: 'Grand Tunis', ar: 'تونس الكبرى' }, country: { fr: 'Tunisie', ar: 'تونس' },
-    center: [36.835, 10.24], zoom: 12, radiusKm: 35, timeZone: 'Africa/Tunis',
-    currency: 'DT', priceLabels: ['< 15 DT', '15–40 DT', '> 40 DT'],
-    searchHint: { fr: 'Lablabi, La Marsa, couscous…', ar: 'لبلابي، المرسى، كسكسي…' }
+  luxembourg: {
+    name: { fr: 'Luxembourg' }, country: { fr: 'Luxembourg' },
+    center: [49.6116, 6.1319], zoom: 14, radiusKm: 25, timeZone: 'Europe/Luxembourg',
+    currency: '€', priceLabels: ['€', '€€', '€€€'],
+    searchHint: { fr: 'Judd, Grund, sushi…' }
   },
-  sousse: {
-    name: { fr: 'Sousse', ar: 'سوسة' }, country: { fr: 'Tunisie', ar: 'تونس' },
-    center: [35.85, 10.62], zoom: 13, radiusKm: 25, timeZone: 'Africa/Tunis',
-    currency: 'DT', priceLabels: ['< 15 DT', '15–40 DT', '> 40 DT'],
-    searchHint: { fr: 'Chapati, poisson, médina…', ar: 'شباتي، سمك، المدينة…' }
+  bruxelles: {
+    name: { fr: 'Bruxelles' }, country: { fr: 'Belgique' },
+    center: [50.8466, 4.3528], zoom: 14, radiusKm: 25, timeZone: 'Europe/Brussels',
+    currency: '€', priceLabels: ['€', '€€', '€€€'],
+    searchHint: { fr: 'Moules-frites, gaufre, Flagey…' }
   }
 };
 
 /* ---------- Catégories (envies) ---------- */
 const CATEGORIES = [
-  { id: 'all', emoji: '✳', fr: 'Tout', ar: 'الكل' },
-  { id: 'tunisian', emoji: '🥘', fr: 'Tunisien', ar: 'تونسي' },
-  { id: 'street', emoji: '🥙', fr: 'Street food', ar: 'أكلة سريعة شعبية' },
-  { id: 'grill', emoji: '🍢', fr: 'Grillades', ar: 'مشاوي' },
-  { id: 'fish', emoji: '🐟', fr: 'Poisson', ar: 'سمك' },
-  { id: 'italian', emoji: '🍝', fr: 'Italien', ar: 'إيطالي' },
-  { id: 'burger', emoji: '🍔', fr: 'Burger', ar: 'برغر' },
-  { id: 'japanese', emoji: '🍣', fr: 'Japonais', ar: 'ياباني' },
-  { id: 'vegetarian', emoji: '🥑', fr: 'Végétarien', ar: 'نباتي' },
-  { id: 'french', emoji: '🥐', fr: 'Français', ar: 'فرنسي' },
-  { id: 'brunch', emoji: '☀️', fr: 'Brunch', ar: 'برانش' },
-  { id: 'cafe', emoji: '☕', fr: 'Café', ar: 'مقهى' },
-  { id: 'pastry', emoji: '🍰', fr: 'Pâtisserie', ar: 'حلويات' }
+  { id: 'all', emoji: '✳', fr: 'Tout' },
+  { id: 'french', emoji: '🥐', fr: 'Français' },
+  { id: 'belgian', emoji: '🦪', fr: 'Belge' },
+  { id: 'luxembourgish', emoji: '🥔', fr: 'Luxembourgeois' },
+  { id: 'fries', emoji: '🍟', fr: 'Friterie' },
+  { id: 'italian', emoji: '🍝', fr: 'Italien' },
+  { id: 'burger', emoji: '🍔', fr: 'Burger' },
+  { id: 'japanese', emoji: '🍣', fr: 'Japonais' },
+  { id: 'african', emoji: '🍲', fr: 'Africain' },
+  { id: 'vegetarian', emoji: '🥑', fr: 'Végétarien' },
+  { id: 'brunch', emoji: '☀️', fr: 'Brunch' },
+  { id: 'cafe', emoji: '☕', fr: 'Café' },
+  { id: 'pastry', emoji: '🧇', fr: 'Gaufres & douceurs' }
 ];
 
 /* ---------- Services / critères pratiques ---------- */
 const SERVICES = [
-  { id: 'dine-in', icon: '🍽️', fr: 'Sur place', ar: 'في المكان' },
-  { id: 'takeaway', icon: '🥡', fr: 'À emporter', ar: 'للأخذ' },
-  { id: 'delivery', icon: '🛵', fr: 'Livraison', ar: 'توصيل' },
-  { id: 'terrace', icon: '🌿', fr: 'Terrasse', ar: 'تراس' },
-  { id: 'family', icon: '👨‍👩‍👧', fr: 'Familial', ar: 'عائلي' },
-  { id: 'veggie', icon: '🥗', fr: 'Options végé', ar: 'خيارات نباتية' },
-  { id: 'no-alcohol', icon: '🧃', fr: 'Sans alcool', ar: 'بدون كحول' },
-  { id: 'wifi', icon: '📶', fr: 'Wi-Fi', ar: 'واي فاي' },
-  { id: 'ac', icon: '❄️', fr: 'Climatisé', ar: 'مكيّف' },
-  { id: 'parking', icon: '🅿️', fr: 'Parking', ar: 'موقف سيارات' },
-  { id: 'card', icon: '💳', fr: 'Carte bancaire', ar: 'الدفع بالبطاقة' },
-  { id: 'accessible', icon: '♿', fr: 'Accessible PMR', ar: 'مهيأ لذوي الإعاقة' }
+  { id: 'dine-in', icon: '🍽️', fr: 'Sur place' },
+  { id: 'takeaway', icon: '🥡', fr: 'À emporter' },
+  { id: 'delivery', icon: '🛵', fr: 'Livraison' },
+  { id: 'terrace', icon: '🌿', fr: 'Terrasse' },
+  { id: 'family', icon: '👨‍👩‍👧', fr: 'Familial' },
+  { id: 'veggie', icon: '🥗', fr: 'Options végé' },
+  { id: 'no-alcohol', icon: '🧃', fr: 'Sans alcool' },
+  { id: 'wifi', icon: '📶', fr: 'Wi-Fi' },
+  { id: 'ac', icon: '❄️', fr: 'Climatisé' },
+  { id: 'parking', icon: '🅿️', fr: 'Parking' },
+  { id: 'card', icon: '💳', fr: 'Carte bancaire' },
+  { id: 'accessible', icon: '♿', fr: 'Accessible PMR' }
 ];
 
 /* ---------- Horaires ----------
@@ -91,25 +88,23 @@ const restaurants = [
   { id: 'nona', city: 'paris', art: true, name: 'Chez Nona', category: 'italian', emoji: '🍝', rating: 4.8, reviews: 358, neighborhood: 'Montorgueil', address: '16 rue Montorgueil, Paris', lat: 48.8651, lng: 2.3475, priceLevel: 2, avgPrice: 27, offer: '', badge: 'Fait maison', logo: 'N', color: '#b45449', phone: '+33 1 00 00 00 07', whatsapp: false, hours: weekly(LUNCH_DINNER), services: ['dine-in', 'takeaway', 'delivery', 'family', 'card'], specialties: ['Pizza napolitaine', 'Lasagnes de Nona', 'Panna cotta'] },
   { id: 'miso', city: 'paris', art: true, name: 'Miso Miso', category: 'japanese', emoji: '🍣', rating: 4.7, reviews: 197, neighborhood: 'Opéra', address: '9 rue Sainte-Anne, Paris', lat: 48.8684, lng: 2.3361, priceLevel: 2, avgPrice: 19, offer: '−10% au déjeuner', badge: 'À découvrir', logo: '味', color: '#345f54', phone: '+33 1 00 00 00 08', whatsapp: false, hours: weekly([['11:30', '15:00'], ['18:30', '22:30']]), services: ['dine-in', 'takeaway', 'delivery', 'card'], specialties: ['Ramen miso', 'Gyoza', 'Onigiri'] },
 
-  /* ===== Grand Tunis ===== */
-  { id: 'dar-jasmin', city: 'tunis', name: 'Dar Jasmin', category: 'tunisian', emoji: '🥘', rating: 4.8, reviews: 214, neighborhood: 'Médina', address: 'Rue fictive de la Médina, Tunis', lat: 36.7983, lng: 10.1712, priceLevel: 2, avgPrice: 35, offer: 'Thé à la menthe offert', badge: 'Maison d’hôtes', logo: 'DJ', color: '#2f6f8f', phone: '+216 71 000 001', whatsapp: true, hours: weekly([['12:00', '16:00'], ['19:00', '23:00']], { 0: [] }), ramadanHours: weekly([['18:00', '23:30']]), services: ['dine-in', 'family', 'no-alcohol', 'ac', 'card'], specialties: ['Couscous à l’agneau', 'Mloukhia', 'Brik à l’œuf'] },
-  { id: 'lablabi-hedi', city: 'tunis', name: 'Lablabi Chez Hédi', category: 'street', emoji: '🥣', rating: 4.6, reviews: 488, neighborhood: 'Centre-ville', address: 'Rue fictive, Bab Bhar, Tunis', lat: 36.7995, lng: 10.1790, priceLevel: 1, avgPrice: 6, offer: '', badge: 'Petit prix', logo: 'H', color: '#b0702c', phone: '+216 71 000 002', whatsapp: false, hours: weekly([['06:00', '15:00']]), ramadanHours: weekly([['20:00', '02:00']]), services: ['dine-in', 'takeaway', 'no-alcohol'], specialties: ['Lablabi', 'Fricassé', 'Kafteji'] },
-  { id: 'dar-khalti', city: 'tunis', name: 'Dar Khalti', category: 'tunisian', emoji: '🥘', rating: 4.7, reviews: 301, neighborhood: 'Lafayette', address: 'Rue fictive, Lafayette, Tunis', lat: 36.8105, lng: 10.1810, priceLevel: 1, avgPrice: 12, offer: 'Couscous du vendredi', badge: 'Cuisine de maman', logo: 'DK', color: '#9a4a32', phone: '+216 71 000 003', whatsapp: true, hours: weekly([['11:30', '16:00']], { 0: [] }), ramadanHours: weekly([['18:00', '01:00']]), services: ['dine-in', 'takeaway', 'family', 'no-alcohol'], specialties: ['Ojja merguez', 'Kammounia', 'Couscous au poisson'] },
-  { id: 'mlawi-corner', city: 'tunis', name: 'Mlawi Corner', category: 'street', emoji: '🌯', rating: 4.5, reviews: 362, neighborhood: 'Ennasr', address: 'Avenue fictive, Ennasr 2, Ariana', lat: 36.8605, lng: 10.1625, priceLevel: 1, avgPrice: 5, offer: 'Jus offert pour 2 mlawis', badge: 'Ouvert tard', logo: 'MC', color: '#c2802f', phone: '+216 20 000 004', whatsapp: true, hours: weekly([['10:00', '01:00']]), services: ['takeaway', 'delivery', 'no-alcohol'], specialties: ['Mlawi thon-fromage', 'Chapati', 'Baguette farcie'] },
-  { id: 'sushi-kumo', city: 'tunis', name: 'Kumo Sushi', category: 'japanese', emoji: '🍣', rating: 4.6, reviews: 158, neighborhood: 'Ennasr', address: 'Rue fictive, Ennasr 1, Ariana', lat: 36.8590, lng: 10.1660, priceLevel: 3, avgPrice: 50, offer: '', badge: 'Tendance', logo: '雲', color: '#3d5a6c', phone: '+216 70 000 005', whatsapp: true, hours: weekly([['12:00', '15:00'], ['19:00', '23:00']]), services: ['dine-in', 'takeaway', 'delivery', 'ac', 'card', 'no-alcohol'], specialties: ['Plateau maki', 'California crevette', 'Ramen'] },
-  { id: 'mechoui-menzah', city: 'tunis', name: 'Méchoui El Menzah', category: 'grill', emoji: '🍢', rating: 4.7, reviews: 420, neighborhood: 'El Menzah 6', address: 'Avenue fictive, El Menzah 6, Ariana', lat: 36.8440, lng: 10.1765, priceLevel: 2, avgPrice: 25, offer: '', badge: 'Grillé au charbon', logo: 'ME', color: '#7c3a2d', phone: '+216 71 000 006', whatsapp: true, hours: weekly([['12:00', '00:00']]), ramadanHours: weekly([['18:30', '02:00']]), services: ['dine-in', 'takeaway', 'delivery', 'family', 'parking', 'no-alcohol'], specialties: ['Côtelettes d’agneau', 'Merguez maison', 'Kebda'] },
-  { id: 'smash-lac', city: 'tunis', name: 'Smash Lac', category: 'burger', emoji: '🍔', rating: 4.5, reviews: 276, neighborhood: 'Les Berges du Lac 2', address: 'Rue fictive, Lac 2, Tunis', lat: 36.8495, lng: 10.2795, priceLevel: 2, avgPrice: 22, offer: 'Menu étudiant 15 DT', badge: 'Très apprécié', logo: 'SL', color: '#d1902f', phone: '+216 70 000 007', whatsapp: true, hours: weekly([['12:00', '00:30']]), services: ['dine-in', 'takeaway', 'delivery', 'wifi', 'ac', 'card', 'no-alcohol'], specialties: ['Double smash', 'Chicken crispy', 'Frites cheddar'] },
-  { id: 'patisserie-zephyr', city: 'tunis', name: 'Pâtisserie Zéphyr', category: 'pastry', emoji: '🍰', rating: 4.8, reviews: 233, neighborhood: 'Les Berges du Lac 1', address: 'Rue fictive, Lac 1, Tunis', lat: 36.8335, lng: 10.2350, priceLevel: 2, avgPrice: 15, offer: '−10% sur les plateaux de fête', badge: 'Fait maison', logo: 'Z', color: '#b86b7a', phone: '+216 71 000 008', whatsapp: true, hours: weekly([['08:00', '22:00']]), services: ['takeaway', 'delivery', 'parking', 'card', 'no-alcohol'], specialties: ['Baklawa', 'Kaak warka', 'Makroudh'] },
-  { id: 'nonna-marsa', city: 'tunis', name: 'Nonna Marsa', category: 'italian', emoji: '🍕', rating: 4.6, reviews: 312, neighborhood: 'La Marsa', address: 'Avenue fictive, La Marsa', lat: 36.8775, lng: 10.3245, priceLevel: 2, avgPrice: 28, offer: '−20% le mardi', badge: 'Pizza au feu de bois', logo: 'NM', color: '#a8473b', phone: '+216 71 000 009', whatsapp: true, hours: weekly([['12:00', '15:00'], ['18:30', '23:30']]), services: ['dine-in', 'takeaway', 'delivery', 'terrace', 'family', 'wifi', 'card'], specialties: ['Pizza tunisienne', 'Pâtes aux fruits de mer', 'Tiramisu'] },
-  { id: 'balcon-bleu', city: 'tunis', name: 'Le Balcon Bleu', category: 'cafe', emoji: '☕', rating: 4.7, reviews: 615, neighborhood: 'Sidi Bou Saïd', address: 'Rue fictive, Sidi Bou Saïd', lat: 36.8690, lng: 10.3420, priceLevel: 1, avgPrice: 8, offer: '', badge: 'Vue mer', logo: 'BB', color: '#2e6fa7', phone: '+216 71 000 010', whatsapp: false, hours: weekly([['08:00', '00:00']]), ramadanHours: weekly([['20:00', '03:00']]), services: ['dine-in', 'terrace', 'family', 'wifi', 'no-alcohol'], specialties: ['Thé aux pignons', 'Bambalouni', 'Café turc'] },
-  { id: 'pecheur-goulette', city: 'tunis', name: 'Le Pêcheur', category: 'fish', emoji: '🐟', rating: 4.6, reviews: 389, neighborhood: 'La Goulette', address: 'Avenue fictive, La Goulette', lat: 36.8185, lng: 10.3055, priceLevel: 3, avgPrice: 70, offer: '', badge: 'Poisson du jour', logo: 'LP', color: '#1f6e7a', phone: '+216 71 000 011', whatsapp: true, hours: weekly([['12:00', '15:30'], ['19:00', '23:30']]), services: ['dine-in', 'terrace', 'family', 'parking', 'card'], specialties: ['Poisson grillé', 'Salade méchouia', 'Couscous au mérou'] },
-  { id: 'neroli-gammarth', city: 'tunis', name: 'Maison Néroli', category: 'brunch', emoji: '☀️', rating: 4.7, reviews: 144, neighborhood: 'Gammarth', address: 'Route fictive, Gammarth', lat: 36.9160, lng: 10.2860, priceLevel: 3, avgPrice: 45, offer: 'Jus pressé offert', badge: 'Brunch du week-end', logo: 'MN', color: '#c48a3f', phone: '+216 71 000 012', whatsapp: true, hours: weekly([['08:30', '16:00']], { 1: [] }), services: ['dine-in', 'terrace', 'family', 'wifi', 'parking', 'card', 'veggie'], specialties: ['Brunch tunisien', 'Ftayer au miel', 'Shakshuka'] },
+  /* ===== Luxembourg ===== */
+  { id: 'stuff-grund', city: 'luxembourg', name: 'A Stuff vum Grund', category: 'luxembourgish', emoji: '🥔', rating: 4.8, reviews: 236, neighborhood: 'Grund', address: 'Montée fictive du Grund, Luxembourg', lat: 49.6085, lng: 6.1365, priceLevel: 2, avgPrice: 32, offer: 'Crémant offert au dessert', badge: 'Cuisine du terroir', logo: 'SG', color: '#6d4c3d', phone: '+352 20 00 00 01', whatsapp: false, hours: weekly(LUNCH_DINNER, { 1: [] }), services: ['dine-in', 'terrace', 'family', 'card'], specialties: ['Judd mat Gaardebounen', 'Bouneschlupp', 'Gromperekichelcher'] },
+  { id: 'rives-clausen', city: 'luxembourg', name: 'Brasserie des Rives', category: 'french', emoji: '🥐', rating: 4.6, reviews: 318, neighborhood: 'Clausen', address: 'Rue fictive de Clausen, Luxembourg', lat: 49.6138, lng: 6.1430, priceLevel: 2, avgPrice: 30, offer: '', badge: 'Au bord de l’Alzette', logo: 'BR', color: '#3f5e73', phone: '+352 20 00 00 02', whatsapp: false, hours: weekly([['11:30', '23:00']]), services: ['dine-in', 'terrace', 'card', 'accessible'], specialties: ['Moules au riesling', 'Entrecôte frites', 'Quetschentaart'] },
+  { id: 'kaze-kirchberg', city: 'luxembourg', name: 'Kaze Sushi', category: 'japanese', emoji: '🍣', rating: 4.7, reviews: 174, neighborhood: 'Kirchberg', address: 'Avenue fictive, Kirchberg, Luxembourg', lat: 49.6280, lng: 6.1600, priceLevel: 3, avgPrice: 42, offer: 'Menu midi à 19€', badge: 'Pause déj’ express', logo: '風', color: '#2f5d62', phone: '+352 20 00 00 03', whatsapp: true, hours: weekly([['11:30', '14:30'], ['18:30', '22:30']], { 0: [] }), services: ['dine-in', 'takeaway', 'delivery', 'ac', 'card'], specialties: ['Plateau maki', 'Chirashi', 'Ramen tonkotsu'] },
+  { id: 'bol-vert', city: 'luxembourg', name: 'Bol Vert', category: 'vegetarian', emoji: '🥑', rating: 4.7, reviews: 142, neighborhood: 'Limpertsberg', address: 'Rue fictive, Limpertsberg, Luxembourg', lat: 49.6230, lng: 6.1200, priceLevel: 2, avgPrice: 18, offer: '−15% à emporter', badge: 'Bio & local', logo: 'BV', color: '#5f7d4e', phone: '+352 20 00 00 04', whatsapp: true, hours: weekly([['11:00', '15:00'], ['18:00', '21:30']], { 0: [] }), services: ['dine-in', 'takeaway', 'delivery', 'veggie', 'wifi', 'card'], specialties: ['Bowl Buddha', 'Soupe du jour', 'Brownie vegan'] },
+  { id: 'trattoria-gare', city: 'luxembourg', name: 'Trattoria Lussemburgo', category: 'italian', emoji: '🍕', rating: 4.5, reviews: 401, neighborhood: 'Gare', address: 'Avenue fictive de la Gare, Luxembourg', lat: 49.6005, lng: 6.1335, priceLevel: 2, avgPrice: 24, offer: '', badge: 'Pizza au feu de bois', logo: 'TL', color: '#a8473b', phone: '+352 20 00 00 05', whatsapp: false, hours: weekly(LUNCH_DINNER), services: ['dine-in', 'takeaway', 'delivery', 'family', 'card'], specialties: ['Pizza diavola', 'Vitello tonnato', 'Tiramisu'] },
+  { id: 'kaffi-kleeschen', city: 'luxembourg', name: 'Kaffi Kleeschen', category: 'cafe', emoji: '☕', rating: 4.6, reviews: 289, neighborhood: 'Ville-Haute', address: 'Rue fictive, Ville-Haute, Luxembourg', lat: 49.6112, lng: 6.1302, priceLevel: 1, avgPrice: 12, offer: '', badge: 'Pâtisseries maison', logo: 'KK', color: '#8a6a4f', phone: '+352 20 00 00 06', whatsapp: false, hours: weekly([['07:30', '19:00']], { 0: [['09:00', '18:00']] }), services: ['dine-in', 'takeaway', 'terrace', 'family', 'wifi', 'card'], specialties: ['Bretzel', 'Tarte aux quetsches', 'Tartine au kachkéis'] },
+  { id: 'smash-hollerich', city: 'luxembourg', name: 'Smash Hollerich', category: 'burger', emoji: '🍔', rating: 4.5, reviews: 213, neighborhood: 'Hollerich', address: 'Rue fictive, Hollerich, Luxembourg', lat: 49.5990, lng: 6.1200, priceLevel: 2, avgPrice: 19, offer: 'Frites offertes le jeudi', badge: 'Ouvert tard le week-end', logo: 'SH', color: '#d1902f', phone: '+352 20 00 00 07', whatsapp: true, hours: weekly([['11:30', '23:00']], { 5: [['11:30', '01:00']], 6: [['11:30', '01:00']] }), services: ['dine-in', 'takeaway', 'delivery', 'card'], specialties: ['Double smash', 'Chicken burger', 'Frites cheddar'] },
 
-  /* ===== Sousse ===== */
-  { id: 'dar-ribat', city: 'sousse', name: 'Dar Ribat', category: 'tunisian', emoji: '🥘', rating: 4.7, reviews: 198, neighborhood: 'Médina', address: 'Rue fictive, Médina de Sousse', lat: 35.8270, lng: 10.6380, priceLevel: 1, avgPrice: 15, offer: 'Dessert offert le midi', badge: 'Cuisine sahélienne', logo: 'DR', color: '#8b5a2b', phone: '+216 73 000 001', whatsapp: true, hours: weekly([['12:00', '16:00'], ['19:00', '22:30']]), ramadanHours: weekly([['18:00', '23:30']]), services: ['dine-in', 'family', 'no-alcohol'], specialties: ['Couscous au poulpe', 'Ojja aux fruits de mer', 'Brik'] },
-  { id: 'chapati-khezama', city: 'sousse', name: 'Chapati Khezama', category: 'street', emoji: '🌯', rating: 4.5, reviews: 276, neighborhood: 'Khezama', address: 'Avenue fictive, Khezama', lat: 35.8460, lng: 10.6060, priceLevel: 1, avgPrice: 5, offer: '', badge: 'Ouvert tard', logo: 'CK', color: '#bf7a30', phone: '+216 50 000 002', whatsapp: true, hours: weekly([['11:00', '02:00']]), services: ['takeaway', 'delivery', 'no-alcohol'], specialties: ['Chapati escalope', 'Mlawi', 'Makloub'] },
-  { id: 'cafe-corniche', city: 'sousse', name: 'Café de la Corniche', category: 'cafe', emoji: '☕', rating: 4.4, reviews: 351, neighborhood: 'Boujaafar', address: 'Corniche fictive, Boujaafar', lat: 35.8360, lng: 10.6340, priceLevel: 1, avgPrice: 7, offer: '', badge: 'Face à la mer', logo: 'CC', color: '#3a7ca5', phone: '+216 73 000 003', whatsapp: false, hours: weekly([['07:00', '00:00']]), ramadanHours: weekly([['20:00', '03:00']]), services: ['dine-in', 'terrace', 'family', 'wifi', 'no-alcohol'], specialties: ['Capucin', 'Citronnade', 'Bambalouni'] },
-  { id: 'marina-bleue', city: 'sousse', name: 'La Marina Bleue', category: 'fish', emoji: '🐟', rating: 4.6, reviews: 167, neighborhood: 'Port El Kantaoui', address: 'Port fictif, El Kantaoui', lat: 35.8915, lng: 10.5965, priceLevel: 3, avgPrice: 60, offer: '−15% en semaine', badge: 'Vue sur le port', logo: 'MB', color: '#245c7a', phone: '+216 73 000 004', whatsapp: true, hours: weekly([['12:00', '15:30'], ['19:00', '23:30']]), services: ['dine-in', 'terrace', 'family', 'parking', 'card'], specialties: ['Loup grillé', 'Gambas à la plancha', 'Salade tunisienne'] }
+  /* ===== Bruxelles ===== */
+  { id: 'petit-estaminet', city: 'bruxelles', name: 'Le Petit Estaminet', category: 'belgian', emoji: '🦪', rating: 4.7, reviews: 527, neighborhood: 'Sainte-Catherine', address: 'Quai fictif, Sainte-Catherine, Bruxelles', lat: 50.8510, lng: 4.3480, priceLevel: 2, avgPrice: 30, offer: '−10% le midi en semaine', badge: 'Cuisine belge', logo: 'PE', color: '#8b3a2f', phone: '+32 2 000 00 01', whatsapp: false, hours: weekly([['12:00', '15:00'], ['18:30', '23:00']]), services: ['dine-in', 'terrace', 'family', 'card'], specialties: ['Moules-frites', 'Carbonnade flamande', 'Croquettes aux crevettes'] },
+  { id: 'friterie-flagey', city: 'bruxelles', name: 'Friterie du Square', category: 'fries', emoji: '🍟', rating: 4.6, reviews: 812, neighborhood: 'Flagey', address: 'Place fictive, Ixelles, Bruxelles', lat: 50.8275, lng: 4.3720, priceLevel: 1, avgPrice: 7, offer: '', badge: 'Ouvert tard', logo: 'FS', color: '#c9932c', phone: '+32 2 000 00 02', whatsapp: false, hours: weekly([['11:30', '00:00']], { 5: [['11:30', '02:00']], 6: [['11:30', '02:00']] }), services: ['takeaway', 'family'], specialties: ['Frites sauce andalouse', 'Fricadelle', 'Mitraillette'] },
+  { id: 'maison-gaufrette', city: 'bruxelles', name: 'Maison Gaufrette', category: 'pastry', emoji: '🧇', rating: 4.8, reviews: 644, neighborhood: 'Grand-Place', address: 'Rue fictive, Îlot Sacré, Bruxelles', lat: 50.8465, lng: 4.3518, priceLevel: 1, avgPrice: 6, offer: 'Chocolat chaud offert avant 11h', badge: 'Gaufre de Liège', logo: 'MG', color: '#b07a3b', phone: '+32 2 000 00 03', whatsapp: false, hours: weekly([['09:00', '22:00']]), services: ['takeaway', 'family', 'card'], specialties: ['Gaufre de Liège', 'Gaufre de Bruxelles', 'Speculoos'] },
+  { id: 'bistrot-sablon', city: 'bruxelles', name: 'Bistrot du Sablon', category: 'french', emoji: '🥐', rating: 4.6, reviews: 298, neighborhood: 'Sablon', address: 'Rue fictive, Sablon, Bruxelles', lat: 50.8405, lng: 4.3560, priceLevel: 3, avgPrice: 48, offer: '', badge: 'Table élégante', logo: 'BS', color: '#3d4f6b', phone: '+32 2 000 00 04', whatsapp: false, hours: weekly(LUNCH_DINNER, { 0: [], 1: [] }), services: ['dine-in', 'terrace', 'card', 'accessible'], specialties: ['Vol-au-vent', 'Filet américain', 'Dame blanche'] },
+  { id: 'saveurs-matonge', city: 'bruxelles', name: 'Saveurs de Matonge', category: 'african', emoji: '🍲', rating: 4.7, reviews: 233, neighborhood: 'Matonge', address: 'Chaussée fictive, Ixelles, Bruxelles', lat: 50.8350, lng: 4.3670, priceLevel: 1, avgPrice: 16, offer: 'Jus de bissap offert', badge: 'Généreux', logo: 'SM', color: '#a2552a', phone: '+32 2 000 00 05', whatsapp: true, hours: weekly([['12:00', '23:00']], { 1: [] }), services: ['dine-in', 'takeaway', 'delivery', 'family', 'card'], specialties: ['Poulet moambe', 'Poisson braisé', 'Bananes plantain'] },
+  { id: 'racines-saint-gilles', city: 'bruxelles', name: 'Racines', category: 'vegetarian', emoji: '🥑', rating: 4.8, reviews: 187, neighborhood: 'Saint-Gilles', address: 'Rue fictive, Saint-Gilles, Bruxelles', lat: 50.8300, lng: 4.3460, priceLevel: 2, avgPrice: 20, offer: '', badge: 'De saison', logo: 'R', color: '#5c7a52', phone: '+32 2 000 00 06', whatsapp: false, hours: weekly([['12:00', '14:30'], ['18:30', '22:00']], { 0: [], 1: [] }), services: ['dine-in', 'veggie', 'terrace', 'wifi', 'card'], specialties: ['Assiette du marché', 'Stoemp aux légumes', 'Crumble'] },
+  { id: 'forno-dansaert', city: 'bruxelles', name: 'Forno Dansaert', category: 'italian', emoji: '🍕', rating: 4.6, reviews: 356, neighborhood: 'Dansaert', address: 'Rue fictive Antoine Dansaert, Bruxelles', lat: 50.8500, lng: 4.3440, priceLevel: 2, avgPrice: 22, offer: '−20% le mardi', badge: 'Pâte maturée 48 h', logo: 'FD', color: '#b14d3c', phone: '+32 2 000 00 07', whatsapp: true, hours: weekly([['12:00', '14:30'], ['18:30', '23:00']]), services: ['dine-in', 'takeaway', 'delivery', 'family', 'card'], specialties: ['Pizza margherita', 'Pizza truffe', 'Cannoli'] },
+  { id: 'dimanche-chatelain', city: 'bruxelles', name: 'Dimanche Matin', category: 'brunch', emoji: '☀️', rating: 4.7, reviews: 265, neighborhood: 'Châtelain', address: 'Rue fictive, Châtelain, Bruxelles', lat: 50.8235, lng: 4.3600, priceLevel: 2, avgPrice: 24, offer: 'Jus pressé offert', badge: 'Brunch tous les jours', logo: 'DM', color: '#cf995c', phone: '+32 2 000 00 08', whatsapp: false, hours: weekly([['08:30', '16:00']], { 1: [] }), services: ['dine-in', 'veggie', 'family', 'wifi', 'card'], specialties: ['Pancakes', 'Œufs Bénédicte', 'Granola maison'] }
 ];
-
 

@@ -16,7 +16,7 @@ const pick = (...candidates) => candidates.find(Boolean);
 const savedFavorites = store.get('miette-favorites', []);
 
 const state = {
-  lang: pick(LANGS[params.get('lang')] && params.get('lang'), LANGS[store.get('miette-lang')] && store.get('miette-lang'), (navigator.language || '').startsWith('ar') && 'ar', 'fr'),
+  lang: 'fr',
   city: pick(CITIES[params.get('city')] && params.get('city'), CITIES[store.get('miette-city')] && store.get('miette-city'), APP_CONFIG.defaultCity),
   category: 'all', query: '', promos: false, openNow: false, favoritesOnly: false,
   budget: new Set(), services: new Set(), sort: 'recommended', bounds: null,
@@ -57,18 +57,16 @@ const capitalize = s => s.charAt(0).toLocaleUpperCase(locale()) + s.slice(1);
 
 function applyStaticI18n() {
   document.documentElement.lang = state.lang;
-  document.documentElement.dir = LANGS[state.lang].dir;
   document.title = t('pageTitle');
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
   $$('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
-  $('#lang-toggle').lang = state.lang === 'fr' ? 'ar' : 'fr';
 }
 
 /* ---------- Formatage ---------- */
 function normalize(value) {
-  return String(value).toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u065F\u0670]/g, '').replace(/ة/g, 'ه');
+  return String(value).toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 const fmtNumber = (n, digits = 0) => new Intl.NumberFormat(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
@@ -106,12 +104,9 @@ function cityNow(timeZone) {
 const toMinutes = hhmm => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const fmtTime = minutes => { const m = ((minutes % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const dayName = day => new Intl.DateTimeFormat(locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + day, 12))); // 4 janv. 2026 = dimanche
-const inRamadan = date => (APP_CONFIG.ramadan || []).some(p => date >= p.start && date <= p.end);
-const hoursFor = (r, now) => (r.ramadanHours && inRamadan(now.date)) ? r.ramadanHours : r.hours;
-
 function computeStatus(r) {
   const now = cityNow(CITIES[r.city].timeZone);
-  const hours = hoursFor(r, now);
+  const hours = r.hours;
   if (!hours) return { state: 'unknown', isOpen: false, text: t('noHours') };
   const ranges = day => (hours[(day + 7) % 7] || []).map(([o, c]) => { const a = toMinutes(o); let b = toMinutes(c); if (b <= a) b += 1440; return [a, b]; });
   const candidates = [...ranges(now.day), ...ranges(now.day - 1).map(([a, b]) => [a - 1440, b - 1440])];
@@ -144,7 +139,7 @@ const cityRestaurants = () => restaurants.filter(r => r.city === state.city);
 function matchesQuery(r, query) {
   if (!query) return true;
   const cat = categoryById(r.category);
-  return normalize([r.name, cat?.fr, cat?.ar, r.neighborhood, r.address, r.badge, r.offer, ...(r.specialties || [])].join(' ')).includes(query);
+  return normalize([r.name, cat?.fr, r.neighborhood, r.address, r.badge, r.offer, ...(r.specialties || [])].join(' ')).includes(query);
 }
 function filteredRestaurants() {
   const query = normalize(state.query.trim());
@@ -366,20 +361,6 @@ function setCity(id, { fit = true, announce = false } = {}) {
   updateUrl();
   if (announce && changed) showToast(t('cityChanged', { city: label(CITIES[id].name) }));
 }
-function setLanguage(lang) {
-  if (!LANGS[lang]) return;
-  state.lang = lang;
-  store.set('miette-lang', lang);
-  statusCache.clear();
-  applyStaticI18n();
-  renderCitySelect();
-  search.placeholder = label(city().searchHint);
-  applyMoment();
-  renderTicker();
-  render();
-  if (detailsDialog.open && detailsDialog.dataset.id) renderDetails(restaurants.find(r => r.id === detailsDialog.dataset.id));
-  if (userMarker) userMarker.setPopupContent(t('youAreHere'));
-}
 function setAppView(view) {
   if (view === state.view) return;
   if (state.view === 'list') listScroll = window.scrollY;
@@ -459,14 +440,13 @@ function renderDetails(r) {
   if (!r) return;
   const c = CITIES[r.city];
   const now = cityNow(c.timeZone);
-  const hours = hoursFor(r, now);
-  const ramadan = Boolean(r.ramadanHours && inRamadan(now.date));
+  const hours = r.hours;
   const status = statusOf(r);
   const isFavorite = state.favorites.has(r.id);
   const km = distanceTo(r);
   const phone = (r.phone || '').replace(/[^\d+]/g, '');
   const week = [1, 2, 3, 4, 5, 6, 0];
-  const hoursRows = hours ? week.map(d => `<tr class="${d === now.day ? 'is-today' : ''}"><th scope="row">${escapeHtml(capitalize(dayName(d)))}${d === now.day ? ` <span class="today-pill">${t('today')}</span>` : ''}</th><td dir="ltr">${(hours[d] || []).length ? hours[d].map(([o, cl]) => `${o} – ${cl}`).join('<br>') : `<span class="muted">${t('closed')}</span>`}</td></tr>`).join('') : '';
+  const hoursRows = hours ? week.map(d => `<tr class="${d === now.day ? 'is-today' : ''}"><th scope="row">${escapeHtml(capitalize(dayName(d)))}${d === now.day ? ` <span class="today-pill">${t('today')}</span>` : ''}</th><td>${(hours[d] || []).length ? hours[d].map(([o, cl]) => `${o} – ${cl}`).join('<br>') : `<span class="muted">${t('closed')}</span>`}</td></tr>`).join('') : '';
   const services = (r.services || []).map(serviceById).filter(Boolean);
 
   detailsDialog.dataset.id = r.id;
@@ -509,7 +489,6 @@ function renderDetails(r) {
 
       <section class="details-section">
         <h3>${t('hours')}</h3>
-        ${ramadan ? `<p class="ramadan-note">${t('ramadanHours')}</p>` : ''}
         ${hours ? `<table class="hours-table"><tbody>${hoursRows}</tbody></table>` : `<p class="muted">${t('noHours')}</p>`}
       </section>
 
@@ -558,8 +537,7 @@ function submitSuggestion(event) {
     `Catégorie : ${categoryById(data.get('category'))?.fr || ''}`,
     `Quartier / adresse : ${data.get('area') || '-'}`,
     `Téléphone : ${data.get('phone') || '-'}`,
-    `Propriétaire : ${data.get('owner') ? 'oui' : 'non'}`,
-    `Langue : ${state.lang}`, '',
+    `Propriétaire : ${data.get('owner') ? 'oui' : 'non'}`, '',
     `${data.get('message') || ''}`
   ].filter(line => line !== null).join('\n');
   const { whatsapp, email } = APP_CONFIG.contact;
@@ -598,7 +576,6 @@ searchAreaButton.addEventListener('click', () => {
   showToast(t('zoneResults', { n: filteredRestaurants().length }));
 });
 citySelect.addEventListener('change', () => { setCity(citySelect.value, { announce: true }); render({ animate: true }); });
-$('#lang-toggle').addEventListener('click', () => setLanguage(state.lang === 'fr' ? 'ar' : 'fr'));
 $('#suggest-open').addEventListener('click', () => openSuggest('suggest'));
 
 list.addEventListener('click', event => {
