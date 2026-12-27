@@ -18,7 +18,6 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
   <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script defer src="data.js"></script>
   <script defer src="i18n.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -40,6 +39,7 @@
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12Z"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></symbol>
     <symbol id="i-route" viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 4h18l-1 6H4L3 4Z"/><path d="M10 20v-5h4v5"/></symbol>
     <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2 4 2 4H5"/></symbol>
   </svg>
 
@@ -50,6 +50,7 @@
     <div class="topbar-center"><span class="live-dot" aria-hidden="true"></span> <span data-i18n-html="tagline">Le guide gourmand <em>de quartier</em></span></div>
     <div class="topbar-right">
       <span class="demo-pill" data-i18n="demo">✳ Démo</span>
+      <a class="pro-link" href="/pro/" data-i18n-title="proSpaceTitle" title="Vous êtes restaurateur ? Gérez votre fiche"><svg class="icon" aria-hidden="true"><use href="#i-store"></use></svg><span data-i18n="proSpace">Espace pro</span></a>
       <button id="suggest-open" class="suggest-button" type="button"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span data-i18n="addPlace">Ajouter une adresse</span></button>
     </div>
   </header>
@@ -158,6 +159,7 @@
       <p id="suggest-intro" class="sheet-intro"></p>
       <input type="hidden" name="type" value="suggest">
       <input type="hidden" name="restaurantId" value="">
+      <label class="hp-field" aria-hidden="true">Site web<input name="website" tabindex="-1" autocomplete="off"></label>
       <label class="field"><span data-i18n="fieldName">Nom du lieu</span><input name="name" required maxlength="80" autocomplete="off"></label>
       <div class="field-row">
         <label class="field"><span data-i18n="fieldCity">Ville</span><select name="city" id="suggest-city"></select></label>

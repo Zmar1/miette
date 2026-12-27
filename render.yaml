@@ -1,0 +1,18 @@
+# Déploiement de démo sur Render : https://render.com/deploy
+# Offre gratuite : les données (base + photos) sont réinitialisées à chaque redémarrage.
+services:
+  - type: web
+    name: miette
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/auth/config
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"

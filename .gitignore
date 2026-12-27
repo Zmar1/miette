@@ -1,6 +1,8 @@
-.idea/
+﻿.idea/
 *.iml
 backup-v1/
+backup-v2/
 *.zip
-
-backup-v2/ 
+node_modules/
+data/
+.env

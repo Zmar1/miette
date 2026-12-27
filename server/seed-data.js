@@ -1,15 +1,15 @@
 /* ==========================================================================
-   Données de la démo — TOUT EST FICTIF (noms, notes, téléphones, promotions).
-   En production, ce fichier sera remplacé par une API ou une base de données
-   (voir README.md, section « Schéma des données »).
+   Données initiales — TOUT EST FICTIF (noms, notes, téléphones, promotions).
+   Utilisées uniquement pour remplir la base SQLite au premier démarrage
+   (voir server/db.js). Ensuite, tout se gère depuis /admin et /pro.
    ========================================================================== */
 
 const APP_CONFIG = {
   demo: true,                       // true : les appels / WhatsApp sont simulés (numéros fictifs)
   defaultCity: 'paris',
   contact: {
-    email: 'contact@example.com',   // à remplacer : reçoit les propositions d'adresses
-    whatsapp: ''                    // ex. '33600000000' (format international sans « + ») — prioritaire si renseigné
+    email: 'contact@example.com',   // reçoit les propositions d'adresses (modifiable dans /admin → Paramètres)
+    whatsapp: ''
   }
 };
 
@@ -108,3 +108,5 @@ const restaurants = [
   { id: 'dimanche-chatelain', city: 'bruxelles', name: 'Dimanche Matin', category: 'brunch', emoji: '☀️', rating: 4.7, reviews: 265, neighborhood: 'Châtelain', address: 'Rue fictive, Châtelain, Bruxelles', lat: 50.8235, lng: 4.3600, priceLevel: 2, avgPrice: 24, offer: 'Jus pressé offert', badge: 'Brunch tous les jours', logo: 'DM', color: '#cf995c', phone: '+32 2 000 00 08', whatsapp: false, hours: weekly([['08:30', '16:00']], { 1: [] }), services: ['dine-in', 'veggie', 'family', 'wifi', 'card'], specialties: ['Pancakes', 'Œufs Bénédicte', 'Granola maison'] }
 ];
 
+
+module.exports = { APP_CONFIG, CITIES, CATEGORIES, SERVICES, restaurants };

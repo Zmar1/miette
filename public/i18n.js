@@ -73,7 +73,14 @@ const I18N = {
     reportIntro: 'Horaires, téléphone, fermeture définitive… Aidez-nous à garder les infos à jour.',
     fieldName: 'Nom du lieu', fieldCity: 'Ville', fieldArea: 'Quartier / adresse', fieldCategory: 'Type de cuisine', fieldPhone: 'Téléphone (facultatif)', fieldMessage: 'Message', fieldOwner: 'Je suis le gérant / propriétaire',
     submit: 'Envoyer', cancel: 'Annuler', sent: 'Merci ! Votre messagerie s’ouvre pour finaliser l’envoi.',
-    mailSubjectSuggest: 'Nouvelle adresse proposée', mailSubjectReport: 'Correction d’une fiche'
+    sentApi: 'Merci ! Votre message a bien été transmis à l’équipe miette 💌',
+    mailSubjectSuggest: 'Nouvelle adresse proposée', mailSubjectReport: 'Correction d’une fiche',
+
+    proSpace: 'Espace pro', proSpaceTitle: 'Vous êtes restaurateur ? Gérez votre fiche',
+    loading: 'On dresse la table…', loadErrorTitle: 'Impossible de charger les adresses.', loadErrorText: 'Vérifiez votre connexion puis réessayez.', retry: 'Réessayer',
+    photos: 'Photos', newPlace: 'Nouveau', promosTitle: 'Bons plans', promoUntil: 'jusqu’au {date}', promoNotToday: 'pas aujourd’hui',
+    menuTitle: 'La carte',
+    tag_veggie: 'Végétarien', tag_vegan: 'Vegan', tag_spicy: 'Épicé', 'tag_gluten-free': 'Sans gluten', tag_new: 'Nouveauté', tag_chef: 'Suggestion du chef', tag_halal: 'Halal'
   }
 };
 

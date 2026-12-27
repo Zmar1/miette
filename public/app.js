@@ -1,8 +1,13 @@
 /* ==========================================================================
    miette — logique de l'application
-   Dépend de : data.js (APP_CONFIG, CITIES, CATEGORIES, SERVICES, restaurants)
-               i18n.js (LANGS, I18N) et Leaflet (optionnel, pour la carte).
+   Les données (villes, catégories, services, restaurants, photos, menus, promos)
+   sont chargées depuis l'API du serveur (/api/public/data) au démarrage.
+   Dépend de : i18n.js (LANGS, I18N) et Leaflet (optionnel, pour la carte).
    ========================================================================== */
+
+/* ---------- Données (remplies par loadData) ---------- */
+let APP_CONFIG = { demo: true, defaultCity: null, contact: {} };
+let CITIES = {}, CATEGORIES = [], SERVICES = [], restaurants = [];
 
 /* ---------- Utilitaires de base ---------- */
 const $ = selector => document.querySelector(selector);
@@ -17,7 +22,7 @@ const savedFavorites = store.get('miette-favorites', []);
 
 const state = {
   lang: 'fr',
-  city: pick(CITIES[params.get('city')] && params.get('city'), CITIES[store.get('miette-city')] && store.get('miette-city'), APP_CONFIG.defaultCity),
+  city: null,
   category: 'all', query: '', promos: false, openNow: false, favoritesOnly: false,
   budget: new Set(), services: new Set(), sort: 'recommended', bounds: null,
   selected: null, position: null, view: 'list',
@@ -214,6 +219,7 @@ function renderFilterPanel() {
   $('#filters-count').textContent = count;
 }
 function cardVisual(r, className = 'card-image') {
+  if (r.cover) return `<img class="${className} card-photo" src="${escapeHtml(r.cover)}" alt="" loading="lazy" decoding="async">`;
   return r.art
     ? `<svg class="${className}" viewBox="0 0 120 108" aria-hidden="true"><use href="illustrations.svg#${r.id}"></use></svg>`
     : `<div class="${className} card-emoji" aria-hidden="true"><span>${r.emoji}</span></div>`;
@@ -436,6 +442,32 @@ async function shareRestaurant(r) {
 }
 
 /* ---------- Fiche restaurant ---------- */
+const MENU_TAGS = { veggie: '🥗', vegan: '🌱', spicy: '🌶️', 'gluten-free': '🌾', new: '✨', chef: '👨‍🍳', halal: '☪️' };
+const shortDay = day => new Intl.DateTimeFormat(locale(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + day, 12)));
+const fmtDate = iso => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+function fmtMoney(value, r) {
+  const n = Number(value);
+  return `${fmtNumber(n, Number.isInteger(n) ? 0 : 2)} ${CITIES[r.city].currency}`;
+}
+function promotionsSection(r) {
+  const promos = r.promotions || [];
+  if (!promos.length) return '';
+  return `<section class="details-section"><h3>${t('promosTitle')}</h3><ul class="promo-list">${promos.map(p => {
+    const when = [p.days?.length ? p.days.map(shortDay).join(', ') : '', p.endDate ? t('promoUntil', { date: fmtDate(p.endDate) }) : ''].filter(Boolean).join(' · ');
+    return `<li class="${p.today ? 'is-today' : ''}"><strong>✦ ${escapeHtml(p.title)}</strong>${p.description ? `<span>${escapeHtml(p.description)}</span>` : ''}${when ? `<small>${escapeHtml(when)}${p.today ? '' : ` · ${t('promoNotToday')}`}</small>` : ''}</li>`;
+  }).join('')}</ul></section>`;
+}
+function menuSection(r) {
+  const menu = r.menu || [];
+  if (!menu.length) return '';
+  return `<section class="details-section"><h3>${t('menuTitle')}</h3>${menu.map((s, i) => `<details class="menu-group" ${i === 0 ? 'open' : ''}>
+    <summary>${escapeHtml(s.name)} <span class="muted">${s.items.length}</span></summary>
+    <ul class="menu-items">${s.items.map(item => `<li>
+      ${item.photo ? `<img src="${escapeHtml(item.photo)}" alt="" loading="lazy" decoding="async">` : ''}
+      <div class="menu-item-text"><div class="menu-item-head"><strong>${escapeHtml(item.name)}</strong>${(item.tags || []).map(tag => MENU_TAGS[tag] ? `<span class="menu-tag" title="${escapeHtml(t(`tag_${tag}`))}">${MENU_TAGS[tag]}</span>` : '').join('')}</div>${item.description ? `<span class="muted">${escapeHtml(item.description)}</span>` : ''}</div>
+      ${item.price != null ? `<span class="menu-price">${escapeHtml(fmtMoney(item.price, r))}</span>` : ''}
+    </li>`).join('')}</ul></details>`).join('')}</section>`;
+}
 function renderDetails(r) {
   if (!r) return;
   const c = CITIES[r.city];
@@ -448,11 +480,16 @@ function renderDetails(r) {
   const week = [1, 2, 3, 4, 5, 6, 0];
   const hoursRows = hours ? week.map(d => `<tr class="${d === now.day ? 'is-today' : ''}"><th scope="row">${escapeHtml(capitalize(dayName(d)))}${d === now.day ? ` <span class="today-pill">${t('today')}</span>` : ''}</th><td>${(hours[d] || []).length ? hours[d].map(([o, cl]) => `${o} – ${cl}`).join('<br>') : `<span class="muted">${t('closed')}</span>`}</td></tr>`).join('') : '';
   const services = (r.services || []).map(serviceById).filter(Boolean);
+  const photos = r.photos || [];
+  const hero = photos.length > 1
+    ? `<div class="details-gallery" tabindex="0" aria-label="${escapeHtml(t('photos'))}">${photos.map((p, i) => `<img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.caption || `${r.name} — ${i + 1}`)}" ${i ? 'loading="lazy"' : ''} decoding="async">`).join('')}</div><span class="gallery-count">📷 ${photos.length}</span>`
+    : cardVisual(r, 'details-image');
+  const website = r.website ? r.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : '';
 
   detailsDialog.dataset.id = r.id;
   detailsContent.innerHTML = `
-    <div class="details-hero" style="--c:${r.color}">
-      ${cardVisual(r, 'details-image')}
+    <div class="details-hero ${photos.length ? 'has-photo' : ''}" style="--c:${r.color}">
+      ${hero}
       <div class="details-hero-actions">
         <button class="icon-button ${isFavorite ? 'is-favorite' : ''}" type="button" data-fav-details="${r.id}" aria-pressed="${isFavorite}" aria-label="${escapeHtml(t(isFavorite ? 'removeFav' : 'addFav'))}"><svg class="icon" aria-hidden="true"><use href="#i-heart"></use></svg></button>
         <button class="icon-button" type="button" data-close aria-label="${escapeHtml(t('close'))}"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button>
@@ -461,27 +498,32 @@ function renderDetails(r) {
     <div class="details-body">
       <span class="card-category">${r.emoji} ${escapeHtml(label(categoryById(r.category)))} · ${escapeHtml(r.neighborhood)}</span>
       <h2 id="details-name" class="details-name">${escapeHtml(r.name)}</h2>
-      <div class="details-rating"><span class="rating">★ ${fmtRating(r)}</span><span class="muted">${t('reviews', { n: fmtNumber(r.reviews) })}</span><span class="tag">${escapeHtml(r.badge)}</span></div>
+      <div class="details-rating">${r.reviews ? `<span class="rating">★ ${fmtRating(r)}</span><span class="muted">${t('reviews', { n: fmtNumber(r.reviews) })}</span>` : `<span class="tag">${t('newPlace')}</span>`}${r.badge ? `<span class="tag">${escapeHtml(r.badge)}</span>` : ''}</div>
       <div class="card-status is-${status.state}">${escapeHtml(status.text)}</div>
       ${r.offer ? `<div class="details-offer">✦ ${escapeHtml(r.offer)}</div>` : ''}
+      ${r.description ? `<p class="details-description">${escapeHtml(r.description)}</p>` : ''}
 
       <div class="details-actions">
-        <a class="action action-primary" href="${directionsUrl(r)}" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg>${t('directions')}</a>
+        <a class="action action-primary" href="${directionsUrl(r)}" target="_blank" rel="noopener noreferrer" data-track><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg>${t('directions')}</a>
         ${phone ? `<a class="action" href="tel:${phone}" data-contact><svg class="icon" aria-hidden="true"><use href="#i-phone"></use></svg>${t('call')}</a>` : ''}
         ${phone && r.whatsapp ? `<a class="action action-wa" href="https://wa.me/${phone.replace(/\D/g, '')}" target="_blank" rel="noopener noreferrer" data-contact><svg class="icon" aria-hidden="true"><use href="#i-chat"></use></svg>${t('whatsapp')}</a>` : ''}
         <button class="action" type="button" data-share="${r.id}"><svg class="icon" aria-hidden="true"><use href="#i-share"></use></svg>${t('share')}</button>
       </div>
 
+      ${promotionsSection(r)}
+
       <section class="details-section">
         <h3>${t('address')}</h3>
         <p>${escapeHtml(r.address)}${km !== null ? `<br><span class="muted">${escapeHtml(distanceText(km))}</span>` : ''}</p>
-        <div class="inline-links"><button class="link-button" type="button" data-show-map="${r.id}"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>${t('showOnMap')}</button><a class="link-button" href="${wazeUrl(r)}" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg>${t('waze')}</a></div>
+        <div class="inline-links"><button class="link-button" type="button" data-show-map="${r.id}"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>${t('showOnMap')}</button><a class="link-button" href="${wazeUrl(r)}" target="_blank" rel="noopener noreferrer" data-track><svg class="icon" aria-hidden="true"><use href="#i-route"></use></svg>${t('waze')}</a>${website ? `<a class="link-button" href="${escapeHtml(r.website)}" target="_blank" rel="noopener noreferrer" data-track>🌐 ${escapeHtml(website)}</a>` : ''}</div>
       </section>
 
       <section class="details-section">
         <h3>${t('avgPrice')}</h3>
         <p>≈ ${escapeHtml(priceText(r))} ${t('perPerson')} <span class="muted">· ${escapeHtml(priceLevelText(r))}</span></p>
       </section>
+
+      ${menuSection(r)}
 
       ${r.specialties?.length ? `<section class="details-section"><h3>${t('specialties')}</h3><div class="chips static">${r.specialties.map(s => `<span class="chip">${escapeHtml(s)}</span>`).join('')}</div></section>` : ''}
 
@@ -505,6 +547,7 @@ function openDetails(id) {
   if (!detailsDialog.open) detailsDialog.showModal();
   detailsDialog.scrollTop = 0;
   updateUrl(id);
+  track(id, 'view');
 }
 
 /* ---------- Proposer une adresse / signaler une erreur ---------- */
@@ -522,9 +565,24 @@ function openSuggest(type = 'suggest', r = null) {
   if (!suggestDialog.open) suggestDialog.showModal();
   (r ? field('message') : field('name')).focus();
 }
-function submitSuggestion(event) {
+async function submitSuggestion(event) {
   event.preventDefault();
   const data = new FormData(suggestForm);
+  const payload = Object.fromEntries(data.entries());
+  payload.owner = data.has('owner');
+  const submitButton = suggestForm.querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const response = await fetch('/api/public/submissions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'miette' }, body: JSON.stringify(payload) });
+    if (response.ok) { suggestDialog.close(); showToast(t('sentApi')); return; }
+    const { error } = await response.json().catch(() => ({}));
+    if (response.status < 500 && error) { showToast(error); return; }
+    sendByMessage(data);
+  } catch { sendByMessage(data); }
+  finally { submitButton.disabled = false; }
+}
+/* Secours si le serveur est injoignable : message pré-rempli par WhatsApp ou e-mail. */
+function sendByMessage(data) {
   const type = data.get('type');
   const subject = `[miette] ${t(type === 'report' ? 'mailSubjectReport' : 'mailSubjectSuggest')} — ${data.get('name')}`;
   const cityId = data.get('city');
@@ -545,6 +603,14 @@ function submitSuggestion(event) {
   else location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   suggestDialog.close();
   showToast(t('sent'));
+}
+
+/* ---------- Statistiques pour les restaurateurs (vues de fiche, clics de contact) ---------- */
+const trackedViews = new Set();
+function track(id, type) {
+  if (type === 'view') { if (trackedViews.has(id)) return; trackedViews.add(id); }
+  const body = JSON.stringify({ id, type });
+  fetch('/api/public/track', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'miette' }, body, keepalive: true }).catch(() => {});
 }
 
 /* ---------- Événements ---------- */
@@ -582,6 +648,7 @@ list.addEventListener('click', event => {
   if (rolling) return;
   const favorite = event.target.closest('[data-favorite]');
   if (favorite) { toggleFavorite(favorite.dataset.favorite); return; }
+  if (event.target.closest('[data-reload]')) { location.reload(); return; }
   if (event.target.closest('[data-reset]')) { resetFilters(); state.selected = null; render({ animate: true }); return; }
   const card = event.target.closest('[data-id]'); if (card) openDetails(card.dataset.id);
 });
@@ -593,7 +660,12 @@ detailsDialog.addEventListener('click', event => {
   if (event.target === detailsDialog || event.target.closest('[data-close]')) { detailsDialog.close(); return; }
   const r = restaurants.find(x => x.id === detailsDialog.dataset.id);
   if (!r) return;
-  if (event.target.closest('[data-contact]') && APP_CONFIG.demo) { event.preventDefault(); showToast(t('demoContact')); return; }
+  if (event.target.closest('[data-contact]')) {
+    track(r.id, 'contact');
+    if (APP_CONFIG.demo) { event.preventDefault(); showToast(t('demoContact')); }
+    return;
+  }
+  if (event.target.closest('[data-track]')) { track(r.id, 'contact'); return; }
   if (event.target.closest('[data-share]')) { shareRestaurant(r); return; }
   if (event.target.closest('[data-fav-details]')) { toggleFavorite(r.id, { fromDetails: true }); return; }
   if (event.target.closest('[data-show-map]')) { detailsDialog.close(); focusOnMap(r.id, { switchView: true }); return; }
@@ -607,7 +679,7 @@ document.addEventListener('keydown', event => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); if (mobileQuery.matches) setAppView('list'); search.focus(); search.select(); }
   if (event.key === 'Escape' && document.activeElement === search && search.value) { search.value = ''; state.query = ''; render({ animate: true }); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { applyMoment(); refreshStatuses(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.city) { applyMoment(); refreshStatuses(); } });
 setInterval(() => { if (!document.hidden) refreshStatuses(); }, 60000);
 if (/Mac|iPhone|iPad/i.test(navigator.userAgentData?.platform || navigator.platform || '')) $('#search-shortcut').textContent = '⌘ K';
 
@@ -637,13 +709,34 @@ $('#locate').addEventListener('click', () => {
 });
 
 /* ---------- Démarrage ---------- */
-applyStaticI18n();
-renderCitySelect();
-initMap();
-setCity(state.city);
-render({ animate: true });
-const deepLink = params.get('r');
-if (deepLink && restaurants.some(r => r.id === deepLink)) openDetails(deepLink);
+async function loadData() {
+  const response = await fetch('/api/public/data', { headers: { Accept: 'application/json' } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const data = await response.json();
+  APP_CONFIG = data.config;
+  CITIES = data.cities;
+  CATEGORIES = data.categories;
+  SERVICES = data.services;
+  restaurants = data.restaurants;
+}
+async function boot() {
+  applyStaticI18n();
+  list.innerHTML = `<div class="empty-state"><span class="empty-emoji" aria-hidden="true">🍳</span>${t('loading')}</div>`;
+  try { await loadData(); }
+  catch {
+    list.innerHTML = `<div class="empty-state"><span class="empty-emoji" aria-hidden="true">🔌</span><strong>${t('loadErrorTitle')}</strong>${t('loadErrorText')}<br><button class="reset-button" type="button" data-reload>${t('retry')}</button></div>`;
+    return;
+  }
+  if (!Object.keys(CITIES).length) { list.innerHTML = `<div class="empty-state">${t('emptyTitle')}</div>`; return; }
+  state.city = pick(CITIES[params.get('city')] && params.get('city'), CITIES[store.get('miette-city')] && store.get('miette-city'), CITIES[APP_CONFIG.defaultCity] && APP_CONFIG.defaultCity, Object.keys(CITIES)[0]);
+  renderCitySelect();
+  initMap();
+  setCity(state.city);
+  render({ animate: true });
+  const deepLink = params.get('r');
+  if (deepLink && restaurants.some(r => r.id === deepLink)) openDetails(deepLink);
+}
+boot();
 
 // Application installable + consultation hors ligne (nécessite http(s) : localhost ou hébergement).
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
